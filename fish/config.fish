@@ -43,3 +43,4 @@ if status is-interactive
 end
 
 set -x TERM xterm-256color
+fish_add_path $HOME/go/bin

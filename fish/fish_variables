@@ -1,5 +1,6 @@
 # This file contains fish universal variable definitions.
 # VERSION: 3.0
+SETUVAR --export --path PATH:/home/pstar7/go/bin\x1e/home/pstar7/\x2elocal/share/nvm/v22\x2e21\x2e0/bin\x1e/home/pstar7/\x2ebun/bin\x1e/home/pstar7/\x2ecargo/bin\x1e/home/pstar7/\x2elocal/bin\x1e/opt/wine\x2ddevel/bin\x1e/opt/wine\x2dstaging/bin\x1e/opt/wine\x2dstable/bin\x1e/usr/local/sbin\x1e/usr/local/bin\x1e/usr/local/libexec\x1e/usr/sbin\x1e/usr/bin\x1e/sbin\x1e/bin\x1e/usr/libexec\x1e/usr/local/games\x1e/usr/games\x1e/usr/local/bin\x1e/usr/bin\x1e/bin\x1e/usr/local/games\x1e/usr/games\x1e/snap/bin\x1e/home/pstar7/\x2edotnet/tools
 SETUVAR __fish_initialized:3800
 SETUVAR _fisher_jorgebucaran_2F_fisher_files:\x7e/\x2econfig/fish/functions/fisher\x2efish\x1e\x7e/\x2econfig/fish/completions/fisher\x2efish
 SETUVAR _fisher_jorgebucaran_2F_nvm_2E_fish_files:\x7e/\x2econfig/fish/functions/_nvm_index_update\x2efish\x1e\x7e/\x2econfig/fish/functions/_nvm_list\x2efish\x1e\x7e/\x2econfig/fish/functions/_nvm_version_activate\x2efish\x1e\x7e/\x2econfig/fish/functions/_nvm_version_deactivate\x2efish\x1e\x7e/\x2econfig/fish/functions/nvm\x2efish\x1e\x7e/\x2econfig/fish/conf\x2ed/nvm\x2efish\x1e\x7e/\x2econfig/fish/completions/nvm\x2efish
@@ -41,4 +42,4 @@ SETUVAR fish_pager_color_selected_background:\x2dr
 SETUVAR fish_pager_color_selected_completion:\x1d
 SETUVAR fish_pager_color_selected_description:\x1d
 SETUVAR fish_pager_color_selected_prefix:\x1d
-SETUVAR fish_user_paths:/home/pstar7/\x2ebun/bin
+SETUVAR fish_user_paths:/home/pstar7/go/bin\x1e/home/pstar7/\x2ebun/bin
