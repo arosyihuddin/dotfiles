@@ -11,3 +11,9 @@ keybind = up=csi:A
 keybind = down=csi:B
 keybind = right=csi:C
 keybind = left=csi:D
+keybind = ctrl+enter=toggle_fullscreen
+
+font-family = FantasqueSansM Nerd Font Mono
+font-style = Bold
+font-size = 14
+font-thicken = true

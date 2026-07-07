@@ -46,6 +46,10 @@ return {
         qodercli = {
           cmd = { "qodercli" },
         },
+
+        ohmypi = {
+          cmd = { "omp" },
+        },
       },
     },
   },
@@ -116,12 +120,12 @@ return {
         -- Store current buffer info
         local current_buf = vim.api.nvim_get_current_buf()
         local job_id = vim.b.terminal_job_id
-        
+
         -- Force close session
         pcall(function()
           require("sidekick.cli").close()
         end)
-        
+
         -- Kill terminal job and delete buffer
         vim.defer_fn(function()
           pcall(function()
@@ -154,9 +158,13 @@ return {
           if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buftype == "terminal" then
             local job_id = vim.api.nvim_buf_get_var(buf, "terminal_job_id")
             if job_id then
-              pcall(function() vim.fn.jobstop(job_id) end)
+              pcall(function()
+                vim.fn.jobstop(job_id)
+              end)
             end
-            pcall(function() vim.api.nvim_buf_delete(buf, { force = true }) end)
+            pcall(function()
+              vim.api.nvim_buf_delete(buf, { force = true })
+            end)
           end
         end
         pcall(function()

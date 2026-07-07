@@ -43,4 +43,25 @@ if status is-interactive
 end
 
 set -x TERM xterm-256color
-fish_add_path $HOME/go/bin
+set -gx PATH $HOME/go/bin $PATH
+
+# Hyprland plugin builds need Lua 5.5 headers visible to the compiler.
+if not string match -q "* /usr/include/lua5.5 *" " $C_INCLUDE_PATH "
+    set -gx C_INCLUDE_PATH /usr/include/lua5.5 $C_INCLUDE_PATH
+end
+if not string match -q "* /usr/include/lua5.5 *" " $CPLUS_INCLUDE_PATH "
+    set -gx CPLUS_INCLUDE_PATH /usr/include/lua5.5 $CPLUS_INCLUDE_PATH
+end
+if not string match -q "* /usr/include/lua5.5 *" " $CPATH "
+    set -gx CPATH /usr/include/lua5.5 $CPATH
+end
+
+# opencode
+fish_add_path /home/pstar7/.opencode/bin
+set -gx PATH $PATH /usr/local/bin
+
+# flutter
+fish_add_path $HOME/flutter/bin
+set -gx ANDROID_AVD_HOME $HOME/.config/.android/avd
+set -gx ANDROID_HOME $HOME/Android/Sdk
+zoxide init fish --cmd cd | source
