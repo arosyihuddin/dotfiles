@@ -4,18 +4,18 @@
 
 -- Ignore dotfiles on telescope
 vim.keymap.set("n", "<leader>ff", function()
-  require("telescope.builtin").find_files({
+  Snacks.picker.files({
     hidden = true,
-    no_ignore = false,
+    ignored = false,
   })
-end, { desc = "Find files (+dotfiles, +ignored)" })
+end, { desc = "Find files (+dotfiles)" })
 
 vim.keymap.set("n", "<leader><space>", function()
-  require("telescope.builtin").find_files({
+  Snacks.picker.files({
     hidden = true,
-    no_ignore = false,
+    ignored = false,
   })
-end, { desc = "Find files (include dotfiles & ignored)" })
+end, { desc = "Find files (include dotfiles)" })
 
 -- Terminal mouse scroll keymaps - enable scrolling in normal mode
 vim.keymap.set("n", "<ScrollWheelUp>", "<C-Y>", { noremap = true, silent = true })
