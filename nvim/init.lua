@@ -1,3 +1,9 @@
+-- The installed tree-sitter-vim grammar is incompatible with the bundled
+-- Vim highlights and injections queries. Fall back to Neovim's native Vim
+-- syntax highlighting; keep Tree-sitter textobjects available.
+vim.treesitter.query.set("vim", "highlights", "")
+vim.treesitter.query.set("vim", "injections", "")
+
 -- bootstrap lazy.nvim, LazyVim and your plugins
 require("config.lazy")
 

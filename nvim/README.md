@@ -34,8 +34,7 @@ Refer to the [documentation](https://lazyvim.github.io/installation) to get star
 - **Black** - Python code formatting
 
 ### 🤖 AI Integration
-- **GitHub Copilot** - AI code completion
-- **Sidekick** - AI coding assistant (replaces Copilot Chat)
+- **Sidekick** - AI coding assistant and CLI agent integration
 - **WakaTime** - Coding time tracking
 
 ### ⚡ Editor Features

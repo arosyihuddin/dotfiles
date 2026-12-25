@@ -1,12 +1,8 @@
+
 # ~/.config/fish/config.fish
 set -gx fish_greeting '' # keep the prompt clean
 
-# shared environment loader
-if test -f $HOME/.local/bin/env.fish
-    source $HOME/.local/bin/env.fish
-else if test -f $HOME/.local/bin/env
-    source $HOME/.local/bin/env
-end
+fish_add_path "$HOME/.local/bin"
 
 # cargo
 set -gx PATH $HOME/.cargo/bin $PATH
@@ -46,22 +42,29 @@ set -x TERM xterm-256color
 set -gx PATH $HOME/go/bin $PATH
 
 # Hyprland plugin builds need Lua 5.5 headers visible to the compiler.
-if not string match -q "* /usr/include/lua5.5 *" " $C_INCLUDE_PATH "
-    set -gx C_INCLUDE_PATH /usr/include/lua5.5 $C_INCLUDE_PATH
-end
-if not string match -q "* /usr/include/lua5.5 *" " $CPLUS_INCLUDE_PATH "
-    set -gx CPLUS_INCLUDE_PATH /usr/include/lua5.5 $CPLUS_INCLUDE_PATH
-end
-if not string match -q "* /usr/include/lua5.5 *" " $CPATH "
-    set -gx CPATH /usr/include/lua5.5 $CPATH
+# Optional Lua headers for native plugin builds.
+if test -d /usr/include/lua5.5
+    if not string match -q "* /usr/include/lua5.5 *" " $C_INCLUDE_PATH "
+        set -gx C_INCLUDE_PATH /usr/include/lua5.5 $C_INCLUDE_PATH
+    end
+    if not string match -q "* /usr/include/lua5.5 *" " $CPLUS_INCLUDE_PATH "
+        set -gx CPLUS_INCLUDE_PATH /usr/include/lua5.5 $CPLUS_INCLUDE_PATH
+    end
+    if not string match -q "* /usr/include/lua5.5 *" " $CPATH "
+        set -gx CPATH /usr/include/lua5.5 $CPATH
+    end
 end
 
-# opencode
-fish_add_path /home/pstar7/.opencode/bin
+# Optional local tools.
+if test -d $HOME/.opencode/bin
+    fish_add_path $HOME/.opencode/bin
+end
 set -gx PATH $PATH /usr/local/bin
 
 # flutter
 fish_add_path $HOME/flutter/bin
 set -gx ANDROID_AVD_HOME $HOME/.config/.android/avd
 set -gx ANDROID_HOME $HOME/Android/Sdk
-zoxide init fish --cmd cd | source
+if type -q zoxide
+    zoxide init fish --cmd cd | source
+end

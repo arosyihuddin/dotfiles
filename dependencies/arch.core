@@ -1,0 +1,35 @@
+# component package
+# Core shell and terminal
+fish fish
+fish starship
+fish lsd
+fish zoxide
+kitty kitty
+
+# Core editor runtime and bootstrap tools
+nvim neovim
+nvim git
+nvim curl
+nvim unzip
+nvim fd
+nvim ripgrep
+
+# Hyprland desktop and commands used by active configuration
+hypr hyprland
+hypr noctalia
+hypr uwsm
+hypr hyprpicker
+hypr xorg-xhost
+hypr dbus
+hypr kitty
+hypr hyprfm
+hypr firefox
+hypr gnome-text-editor
+hypr gnome-calculator
+hypr btop
+hypr grim
+hypr slurp
+hypr wl-clipboard
+hypr brightnessctl
+nvim stylua
+nvim lazygit
