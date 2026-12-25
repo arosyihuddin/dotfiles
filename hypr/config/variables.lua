@@ -2,7 +2,7 @@
 
 TERMINAL     = "kitty"
 FILE_MANAGER = os.getenv("HOME") .. "/.local/bin/hyprfm"
-BROWSER      = "firefox"
+BROWSER      = "brave-origin"
 EDITOR       = "gnome-text-editor --new-window"
 CALCULATOR   = "gnome-calculator"
 

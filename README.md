@@ -25,6 +25,10 @@ The guided setup audits dependencies, offers to install missing **Core** package
 
 Kitty's other files, including Noctalia-generated themes in `~/.config/kitty/themes`, are left untouched. The repository's `kitty/kitty-themes` collection is not installed automatically. Noctalia configuration is stored in `noctalia/`; runtime state, plugin data, and generated files under `~/.local/state/noctalia` remain local. Hyprland's complete configuration is stored in `hypr/`; per-device application and monitor choices remain in `hypr/config/variables.lua` and `hypr/config/monitors.lua`.
 
+### Hyprland defaults
+
+Default applications are configured in `hypr/config/variables.lua`. The browser launcher is set to `brave-origin`, opened with `Super + B`. Change the `BROWSER` value there when using a different browser. The desktop-wide default for links opened by other applications is managed separately through XDG MIME associations and is not currently provisioned by this repository.
+
 ## Commands
 
 ```sh
