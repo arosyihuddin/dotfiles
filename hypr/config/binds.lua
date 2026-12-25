@@ -1,6 +1,7 @@
 local mainMod = "SUPER"
 local noctCall = "noctalia msg "
 local launchPrefix = "uwsm app -- " -- if you are not using UWSM, make this empty (e.g. "")
+local workspaceManager = os.getenv("HOME") .. "/.config/hypr/scripts/workspace-manager.sh"
 
 -- AZERTY fix: the number-row keys emit symbols (& é " ' ...) without Shift, so
 -- binding to the digit characters fails. Bind by physical keycode instead.
@@ -50,10 +51,10 @@ hl.bind(mainMod .. " + SHIFT + " .. digitCode(2),     hl.dsp.window.move({ monit
 hl.bind(mainMod .. " + SHIFT + " .. digitCode(3),     hl.dsp.window.move({ monitor = MONITOR3 }))
 hl.bind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
 hl.bind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
-hl.bind("ALT + CONTROL + SHIFT + L",      hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh move-next"))
-hl.bind("ALT + CONTROL + SHIFT + H",      hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh move-prev"))
-hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up",   hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh move-prev"))
-hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh move-next"))
+hl.bind("ALT + CONTROL + SHIFT + L",      hl.dsp.exec_cmd(workspaceManager .. " move-next"))
+hl.bind("ALT + CONTROL + SHIFT + H",      hl.dsp.exec_cmd(workspaceManager .. " move-prev"))
+hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up",   hl.dsp.exec_cmd(workspaceManager .. " move-prev"))
+hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.exec_cmd(workspaceManager .. " move-next"))
 for i = 1, NUM_WPM do
     local key = i % 10
     hl.bind(mainMod .. " + SHIFT + CONTROL + " .. digitCode(key), hl.dsp.window.move({ workspace = "m~" .. i }))
@@ -164,15 +165,15 @@ for i = 1, NUM_WPM do
 end
 
 -- Navigate existing workspaces and keep numeric IDs compact per monitor
-hl.bind("CONTROL + ALT + L",       hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh next"))
-hl.bind("CONTROL + ALT + H",       hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh prev"))
+hl.bind("CONTROL + ALT + L",       hl.dsp.exec_cmd(workspaceManager .. " next"))
+hl.bind("CONTROL + ALT + H",       hl.dsp.exec_cmd(workspaceManager .. " prev"))
 hl.bind("CONTROL + ALT + K",       hl.dsp.focus({ workspace = "emptym" }))
 
 -- Scroll through existing workspaces & monitors
-hl.bind(mainMod .. " + mouse_down",           hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh prev"))
-hl.bind(mainMod .. " + mouse_up",             hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh next"))
-hl.bind(mainMod .. " + CONTROL + mouse_up",   hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh prev"))
-hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.exec_cmd("/home/pstar7/.config/hypr/scripts/workspace-manager.sh next"))
+hl.bind(mainMod .. " + mouse_down",           hl.dsp.exec_cmd(workspaceManager .. " prev"))
+hl.bind(mainMod .. " + mouse_up",             hl.dsp.exec_cmd(workspaceManager .. " next"))
+hl.bind(mainMod .. " + CONTROL + mouse_up",   hl.dsp.exec_cmd(workspaceManager .. " prev"))
+hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.exec_cmd(workspaceManager .. " next"))
 
 -- Special workspace (scratchpad)
 hl.bind(mainMod .. " + SHIFT + U", hl.dsp.window.move({ workspace = "special" }))

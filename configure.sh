@@ -4,13 +4,11 @@ set -eu
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 DOTFILES_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CORE_MANIFEST="$DOTFILES_DIR/dependencies/arch.core"
-OPTIONAL_MANIFEST="$DOTFILES_DIR/dependencies/arch.optional"
 DEVELOPMENT_MANIFEST="$DOTFILES_DIR/dependencies/arch.development"
-COMPONENTS="fish nvim starship kitty hypr"
+COMPONENTS="fish nvim starship kitty hypr noctalia"
 DRY_RUN=0
 DO_CHECK=0
 DO_INSTALL=0
-DO_INSTALL_OPTIONAL=0
 DO_INSTALL_DEV=0
 DO_CONFIGURE=0
 DO_BOOTSTRAP=0
@@ -24,12 +22,11 @@ Usage: ./configure.sh [OPTIONS] [COMPONENT...]
 Run without arguments for a guided setup (core packages and configs).
 Package installation always requires confirmation. Plugin bootstrap is explicit.
 
-Components: fish nvim starship kitty hypr
+Components: fish nvim starship kitty hypr noctalia
 
 Actions:
-  --check              Audit Core, Optional, and Development dependencies
+  --check              Audit Core and Development dependencies
   --install-deps       Install missing Core packages (pacman + HyprFM AppImage)
-  --install-optional   Also offer Optional packages
   --install-dev        Also offer Development packages
   --configure          Back up existing configs and create symlinks
   --bootstrap          Sync Fish plugins and Neovim plugins
@@ -54,6 +51,7 @@ component_source() {
     starship) printf '%s\n' "$DOTFILES_DIR/starship.toml" ;;
     kitty) printf '%s\n' "$DOTFILES_DIR/kitty/kitty.conf" ;;
     hypr) printf '%s\n' "$DOTFILES_DIR/hypr" ;;
+    noctalia) printf '%s\n' "$DOTFILES_DIR/noctalia" ;;
     *) return 1 ;;
   esac
 }
@@ -65,6 +63,7 @@ component_target() {
     starship) printf '%s\n' "$CONFIG_DIR/starship.toml" ;;
     kitty) printf '%s\n' "$CONFIG_DIR/kitty/kitty.conf" ;;
     hypr) printf '%s\n' "$CONFIG_DIR/hypr" ;;
+    noctalia) printf '%s\n' "$CONFIG_DIR/noctalia" ;;
     *) return 1 ;;
   esac
 }
@@ -76,7 +75,7 @@ contains_component() {
 select_component() {
   case "$1" in
     all) SELECTED="$COMPONENTS" ;;
-    fish|nvim|starship|kitty|hypr)
+    fish|nvim|starship|kitty|hypr|noctalia)
       contains_component "$1" || SELECTED="${SELECTED}${SELECTED:+ }$1"
       ;;
     *) echo "Unknown component: $1" >&2; usage >&2; exit 1 ;;
@@ -129,8 +128,6 @@ check_dependencies() {
   command -v pacman >/dev/null 2>&1 || { echo 'This dependency installer currently supports pacman only.' >&2; return 1; }
   echo 'Core packages:'
   manifest_packages "$CORE_MANIFEST"
-  echo 'Optional packages:'
-  manifest_packages "$OPTIONAL_MANIFEST"
   echo 'Development packages:'
   manifest_packages "$DEVELOPMENT_MANIFEST"
 }
@@ -317,7 +314,7 @@ bootstrap_components() {
 }
 
 main() {
-  [ -f "$CORE_MANIFEST" ] && [ -f "$OPTIONAL_MANIFEST" ] && [ -f "$DEVELOPMENT_MANIFEST" ] || { echo 'Dependency manifests are missing.' >&2; exit 1; }
+  [ -f "$CORE_MANIFEST" ] && [ -f "$DEVELOPMENT_MANIFEST" ] || { echo 'Dependency manifests are missing.' >&2; exit 1; }
 
   if [ "$#" -eq 0 ]; then
     DO_CHECK=1
@@ -331,12 +328,11 @@ main() {
         --list) printf '%s\n' $COMPONENTS; exit 0 ;;
         --check) DO_CHECK=1; EXPLICIT_ACTION=1 ;;
         --install-deps) DO_INSTALL=1; EXPLICIT_ACTION=1 ;;
-        --install-optional) DO_INSTALL=1; DO_INSTALL_OPTIONAL=1; EXPLICIT_ACTION=1 ;;
         --install-dev) DO_INSTALL=1; DO_INSTALL_DEV=1; EXPLICIT_ACTION=1 ;;
         --configure) DO_CONFIGURE=1; EXPLICIT_ACTION=1 ;;
         --bootstrap) DO_BOOTSTRAP=1; EXPLICIT_ACTION=1 ;;
         --dry-run) DRY_RUN=1 ;;
-        all|fish|nvim|starship|kitty|hypr) select_component "$1" ;;
+        all|fish|nvim|starship|kitty|hypr|noctalia) select_component "$1" ;;
         *) echo "Unknown option or component: $1" >&2; usage >&2; exit 1 ;;
       esac
       shift
@@ -354,9 +350,6 @@ main() {
   if [ "$DO_INSTALL" -eq 1 ]; then
     install_manifest "$CORE_MANIFEST" Core
     install_hyprfm_appimage
-    if [ "$DO_INSTALL_OPTIONAL" -eq 1 ]; then
-      install_manifest "$OPTIONAL_MANIFEST" Optional
-    fi
     if [ "$DO_INSTALL_DEV" -eq 1 ]; then
       install_manifest "$DEVELOPMENT_MANIFEST" Development
     fi

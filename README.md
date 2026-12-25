@@ -10,7 +10,7 @@ cd ~/dotfiles
 ./configure.sh
 ```
 
-The guided setup audits dependencies, offers to install missing **Core** packages, then backs up conflicting configurations and creates symlinks. Package installation always requires explicit confirmation. Optional and Development packages are not installed by default.
+The guided setup audits dependencies, offers to install missing **Core** packages, then backs up conflicting configurations and creates symlinks. Package installation always requires explicit confirmation. Development packages are not installed by default.
 
 ## Components
 
@@ -21,8 +21,9 @@ The guided setup audits dependencies, offers to install missing **Core** package
 | starship | `~/.config/starship.toml` |
 | kitty | `~/.config/kitty/kitty.conf` |
 | hypr | `~/.config/hypr` |
+| noctalia | `~/.config/noctalia` |
 
-Kitty's other files, including Noctalia-generated themes in `~/.config/kitty/themes`, are left untouched. The repository's `kitty/kitty-themes` collection is not installed automatically. Hyprland's complete configuration is stored in `hypr/`; per-device application and monitor choices remain in `hypr/config/variables.lua` and `hypr/config/monitors.lua`.
+Kitty's other files, including Noctalia-generated themes in `~/.config/kitty/themes`, are left untouched. The repository's `kitty/kitty-themes` collection is not installed automatically. Noctalia configuration is stored in `noctalia/`; runtime state, plugin data, and generated files under `~/.local/state/noctalia` remain local. Hyprland's complete configuration is stored in `hypr/`; per-device application and monitor choices remain in `hypr/config/variables.lua` and `hypr/config/monitors.lua`.
 
 ## Commands
 
@@ -30,17 +31,15 @@ Kitty's other files, including Noctalia-generated themes in `~/.config/kitty/the
 ./configure.sh --check
 ./configure.sh --dry-run --install-deps --configure
 ./configure.sh --install-deps
-./configure.sh --install-optional
 ./configure.sh --install-dev
 ./configure.sh --configure hypr kitty
+./configure.sh --configure noctalia
 ./configure.sh --bootstrap fish nvim
 ./configure.sh --list
 ```
 
 - `--install-deps` offers only missing Core packages.
-- `--install-optional` offers Core plus Optional packages.
 - `--install-dev` offers Core plus Development packages.
-- Combining `--install-optional --install-dev` offers all three categories.
 - Passing component names limits dependency checks, installs, and configuration to those components.
 
 With no arguments, the installer runs the guided Core setup and configuration. Passing component names without an action configures only those components. Existing files, directories, and conflicting symlinks are moved to timestamped `.bak.*` paths before symlinks are activated. Matching symlinks are skipped. Dry-run does not create directories, move files, install packages, or run bootstrap commands.
@@ -48,7 +47,6 @@ With no arguments, the installer runs the guided Core setup and configuration. P
 ## Dependency policy
 
 - `dependencies/arch.core` contains packages needed for the configured shell, terminal, editor baseline, Hyprland session, and active shortcuts.
-- `dependencies/arch.optional` contains optional integrations such as Steam and Gamescope. They are never installed by default.
 - `dependencies/arch.development` contains language runtimes, compilers, and development tools. They are never installed by default.
 - Neovim plugins and Mason-managed language tools are handled by the explicit `--bootstrap` action, not installed as system packages by these manifests.
 - AI CLI tools registered in Sidekick are optional and intentionally not installed by this script.

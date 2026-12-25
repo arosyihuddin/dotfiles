@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help apps plugins-nvim check install install-optional install-dev configure bootstrap dry-run
+.PHONY: help apps plugins-nvim check install install-dev configure bootstrap dry-run
 
 help:
 	@printf '%s\n' \
@@ -9,7 +9,6 @@ help:
 	  '  make plugins-nvim      List Neovim plugins from lazy-lock.json' \
 	  '  make check             Check which dependencies are installed or missing' \
 	  '  make install           Install missing Core dependencies' \
-	  '  make install-optional  Install Core and Optional dependencies' \
 	  '  make install-dev       Install Core and Development dependencies' \
 	  '  make configure         Link all dotfile configurations' \
 	  '  make bootstrap         Sync Fish and Neovim plugins' \
@@ -31,9 +30,6 @@ check:
 
 install:
 	@./configure.sh --install-deps
-
-install-optional:
-	@./configure.sh --install-optional
 
 install-dev:
 	@./configure.sh --install-dev
