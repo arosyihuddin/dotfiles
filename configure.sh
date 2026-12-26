@@ -344,9 +344,69 @@ link_component() {
   echo "  linked"
 }
 
+link_managed_path() {
+  source=$1
+  target=$2
+  [ -e "$source" ] || { echo "Missing Noctalia managed source: $source" >&2; return 1; }
+
+  if [ -L "$target" ] && [ "$(readlink -f "$target" 2>/dev/null || true)" = "$(readlink -f "$source")" ]; then
+    echo "  ✓ already linked: $target"
+    return 0
+  fi
+
+  if [ "$DRY_RUN" -eq 1 ]; then
+    [ -d "$(dirname "$target")" ] || echo "  mkdir: $(dirname "$target")"
+    backup_existing "$target"
+    echo "  link: $source -> $target"
+    return 0
+  fi
+
+  mkdir -p "$(dirname "$target")"
+  backup_existing "$target"
+  temp_link="${target}.dotfiles-link.$$"
+  rm -f -- "$temp_link"
+  ln -s -- "$source" "$temp_link"
+  if ! mv -T -- "$temp_link" "$target"; then
+    rm -f -- "$temp_link"
+    echo "Failed to activate managed Noctalia link: $target" >&2
+    return 1
+  fi
+  echo "  linked: $target"
+}
+
+link_noctalia_assets() {
+  echo "→ noctalia: linking GUI settings and shared assets"
+  link_managed_path "$DOTFILES_DIR/noctalia/settings.toml" "$HOME/.local/state/noctalia/settings.toml"
+  link_managed_path "$DOTFILES_DIR/noctalia/wallpapers" "$HOME/.local/share/noctalia/wallpapers"
+  link_managed_path "$DOTFILES_DIR/noctalia/palettes/Oxocarbon.json" "$HOME/.local/state/noctalia/community-palettes/Oxocarbon.json"
+}
+
+apply_noctalia_templates() {
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo '  dry-run: apply Noctalia theme templates if its running instance is available'
+    return 0
+  fi
+
+  if ! command -v noctalia >/dev/null 2>&1; then
+    echo '  Noctalia CLI is unavailable; theme templates were not applied.'
+    return 0
+  fi
+
+  if noctalia msg status >/dev/null 2>&1; then
+    echo '→ noctalia: applying configured application theme templates'
+    noctalia msg templates-apply
+  else
+    echo '  Noctalia is not running; start it and run: noctalia msg templates-apply'
+  fi
+}
+
 configure_components() {
   validate_sources
-  for name in $SELECTED; do link_component "$name"; done
+  for name in $SELECTED; do
+    link_component "$name"
+    [ "$name" != noctalia ] || link_noctalia_assets
+  done
+  contains_component noctalia && apply_noctalia_templates
 }
 
 bootstrap_components() {

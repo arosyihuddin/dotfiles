@@ -19,12 +19,10 @@ if test -d $bun_bin
     end
 end
 
-# node version management (prefer nvm.fish or fnm)
-set -gx nvm_default_version v22.21.0
+# Node.js version management (fnm)
 if type -q fnm
-    fnm env --use-on-cd | source
-else if type -q nvm
-    nvm use default >/dev/null 2>&1
+    fnm env --use-on-cd --shell fish | source
+    fnm use --silent-if-unchanged >/dev/null 2>&1
 end
 
 if status is-interactive

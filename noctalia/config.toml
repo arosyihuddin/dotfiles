@@ -83,7 +83,9 @@ gpu_poll_seconds = 2
 
 [theme]
 mode = "dark"
-source = "wallpaper"
+pure_black_dark = true
+source = "builtin"
+builtin = "Noctalia"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
@@ -142,3 +144,6 @@ labels_only_when_occupied = false
 hide_when_empty = false
 pill_scale = 0.80
 show_labels = true
+
+[wallpaper]
+directory = "~/.local/share/noctalia/wallpapers"

@@ -27,11 +27,14 @@ For a preview before making changes:
 | Starship | `starship.toml` | `~/.config/starship.toml` |
 | Kitty | `kitty/kitty.conf` | `~/.config/kitty/kitty.conf` |
 | Hyprland | `hypr/` | `~/.config/hypr` |
-| Noctalia | `noctalia/` | `~/.config/noctalia` |
+| Noctalia config | `noctalia/` | `~/.config/noctalia` |
+| Noctalia GUI settings | `noctalia/settings.toml` | `~/.local/state/noctalia/settings.toml` |
+| Noctalia wallpapers | `noctalia/wallpapers/` | `~/.local/share/noctalia/wallpapers` |
+| Noctalia palette | `noctalia/palettes/Oxocarbon.json` | `~/.local/state/noctalia/community-palettes/Oxocarbon.json` |
 
 Hyprland's configuration is split into files under `hypr/config/`. Default application commands and per-device monitor choices are kept in `variables.lua` and `monitors.lua`. The browser launcher is `brave-origin` and is bound to `Super + B`. The system-wide default for links opened by other applications is controlled separately by XDG MIME associations; those user-level associations are not currently provisioned by this repository.
 
-Kitty's main configuration is managed, but other files in `~/.config/kitty` are left untouched. The repository's `kitty/kitty-themes/` collection is not installed automatically. Noctalia configuration is managed from `noctalia/`; runtime state, plugin data, and generated state under `~/.local/state/noctalia` remain local.
+Kitty's main configuration is managed, but other files in `~/.config/kitty` are left untouched. The repository's `kitty/kitty-themes/` collection is not installed automatically. Noctalia configuration is managed from `noctalia/`. Both the hand-written `config.toml` and GUI-managed `settings.toml` are tracked; the installer links the latter into `~/.local/state/noctalia`. The two bundled wallpapers live in `noctalia/wallpapers/` and are linked into Noctalia’s shared data directory. The Oxocarbon community palette is bundled and linked into Noctalia state. When Noctalia is running, `configure.sh` also applies its configured application theme templates (Kitty, Alacritty, btop, GTK, and Qt); if it is not running, start it and run `noctalia msg templates-apply`. Generated application theme files are intentionally not tracked because Noctalia owns and regenerates them. Ephemeral state such as clipboard history, notification history, usage counters, caches, and downloaded community templates remains local.
 
 ## Setup commands
 
@@ -50,7 +53,7 @@ Kitty's main configuration is managed, but other files in `~/.config/kitty` are 
 ./configure.sh --dry-run --install-deps --configure
 ```
 
-Supported components: `fish`, `nvim`, `starship`, `kitty`, `hypr`, and `noctalia`. Passing component names limits the selected action to those components.
+Supported components: `fish`, `nvim`, `starship`, `kitty`, `hypr`, and `noctalia`. Passing component names limits the selected action to those components. Configuring `noctalia` also links its GUI-managed settings, bundled wallpapers, and Oxocarbon palette while preserving conflicting local paths as timestamped backups.
 
 ### Makefile shortcuts
 
@@ -79,7 +82,7 @@ Package manifests use the format `component package`:
 
 The installer currently targets `pacman`. Installed packages are skipped; missing packages are installed with `pacman -S --needed` after confirmation. HyprFM is handled separately through its upstream GitHub AppImage release because it is not available in the official Arch repositories; downloading it also requires confirmation. Brave is the configured Hyprland browser (`brave-origin`), but its `brave-origin-bin` AUR package is intentionally managed outside this pacman-only installer. Firefox is not a Core dependency. The installer does not silently substitute another package manager or install packages from an AUR helper.
 
-Neovim plugins and Fish plugins are separate from system packages. They are synchronized only through the explicit bootstrap action. For Fish, tracked configuration files are linked individually so Fisher can manage generated plugin files in `~/.config/fish`. Bootstrap installs Fisher when it is missing, then runs `fisher update` from `fish/fish_plugins` (including `nvm.fish`); auto-pairing is provided by the `fish-autopair` system dependency. For Neovim it runs `Lazy! sync`. These operations can access the network and update plugin versions; missing Fish or Neovim executables are reported and skipped.
+Neovim plugins and Fish plugins are separate from system packages. They are synchronized only through the explicit bootstrap action. For Fish, tracked configuration files are linked individually so Fisher can manage generated plugin files in `~/.config/fish`. Bootstrap installs Fisher when it is missing, then runs `fisher update` from `fish/fish_plugins`; Node.js versions are managed by `fnm` (default alias `v24.22.0`) with automatic per-project switching via `.nvmrc` and `.node-version`; auto-pairing is provided by the `fish-autopair` system dependency. For Neovim it runs `Lazy! sync`. These operations can access the network and update plugin versions; missing Fish or Neovim executables are reported and skipped.
 
 ## Backups and safety
 
@@ -92,7 +95,7 @@ Review the planned actions before running setup on a machine with existing confi
 
 ## Machine-specific data
 
-Some values are intentionally local, such as monitor layouts, application choices, and Fish universal variables. Review hardware-specific settings before reusing the repository on another machine. `fish/fish_variables` is a local runtime file and is excluded from Git. Keep credentials, tokens, private keys, and other secrets out of the repository.
+Some values remain machine-specific even when tracked. In Noctalia, monitor connector names and lockscreen widget placement may need adjustment when the display hardware or resolution differs. The wallpaper files and GUI settings are portable; the wallpaper paths use the stable `~/.local/share/noctalia/wallpapers` link. Review hardware-specific settings before reusing the repository on another machine. `fish/fish_variables` is a local runtime file and is excluded from Git. Keep credentials, tokens, private keys, and other secrets out of the repository.
 
 ## Repository maintenance
 

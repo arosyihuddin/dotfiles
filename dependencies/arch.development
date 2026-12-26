@@ -1,7 +1,6 @@
 # component package
 # Language runtimes, build tools, and editor development tooling
-nvim nodejs
-nvim npm
+nvim fnm
 nvim python
 nvim go
 nvim php
