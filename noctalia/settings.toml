@@ -50,10 +50,10 @@ source = "builtin"
 wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
-path = "~/.local/share/noctalia/wallpapers/spider-man-across-7680x4320-11476.png"
+path = "~/.local/share/noctalia/wallpapers/spider-man-across.png"
 
 [wallpaper.last]
-path = "~/.local/share/noctalia/wallpapers/spider-man-across-7680x4320-11476.png"
+path = "~/.local/share/noctalia/wallpapers/spider-man-across.png"
 
 [wallpaper.monitors.HDMI-A-1]
-path = "~/.local/share/noctalia/wallpapers/spider-man-across-7680x4320-11476.png"
+path = "~/.local/share/noctalia/wallpapers/spider-man-across.png"
