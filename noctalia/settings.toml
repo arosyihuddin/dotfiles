@@ -76,7 +76,7 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@eDP-1" ]
 community_palette = "Oxocarbon"
 mode = "dark"
 pure_black_dark = true
-source = "community"
+source = "builtin"
 wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
