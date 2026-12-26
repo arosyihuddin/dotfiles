@@ -1,26 +1,64 @@
+<div align="center">
+
 # Dotfiles
 
-Personal Linux desktop and development environment configuration for Arch-based systems. The repository is the source of truth for managed configuration files; `configure.sh` creates the symlinks under `$HOME`.
+**A reproducible Linux desktop and development environment.**
 
-## Quick start
+Personal configuration for Arch-based systems, managed with simple symlinks and a Makefile-based setup workflow.
+
+[Quick start](#-quick-start) · [What's included](#-whats-included) · [Commands](#-setup-commands) · [Safety](#-safety--backups)
+
+</div>
+
+---
+
+## Desktop preview
+
+**26 December 2026**
+
+| Desktop without terminal | Desktop with terminal |
+|---|---|
+| ![Desktop without terminal](docs/images/desktop-current-2026-12-26.png) | ![Desktop with terminal](docs/images/desktop-with-terminal-2026-12-26.png) |
+
+<sub>Both captures · 1920 × 1080</sub>
+
+## ✨ What's included
+
+| Area | Configuration | Notes |
+|---|---|---|
+| **Window manager** | Hyprland | Modular Lua configuration, keybindings and per-device monitor settings |
+| **Shell** | Fish | Interactive shell, aliases, functions and Fisher plugins |
+| **Editor** | Neovim / LazyVim | Plugin configuration and lockfile |
+| **Terminal** | Kitty | Main terminal configuration |
+| **Prompt** | Starship | Shell prompt |
+| **Desktop shell** | Noctalia | Config, GUI settings, wallpapers and Oxocarbon palette |
+
+The repository is the source of truth for managed configuration. Use the Makefile targets to install dependencies and link configuration into the expected locations under `$HOME`.
+
+## 🚀 Quick start
 
 ```sh
-git clone <repo-url> ~/dotfiles
+git clone https://github.com/arosyihuddin/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-./configure.sh
+
+# Preview the setup first — no changes are made
+make dry-run
+
+# Install missing Core dependencies, then link configurations
+make install
+make configure
+
+# Optional: synchronize Fish and Neovim plugins
+make bootstrap
 ```
 
-The guided setup checks dependencies, offers to install missing Core packages, then backs up conflicting configuration paths and links the repository files. Package installation always asks for confirmation. Development packages and plugin synchronization are not run automatically.
+`make install` checks and offers to install missing Core packages. `make configure` backs up conflicting paths and links the repository configurations. Package installation requires confirmation.
 
-For a preview before making changes:
+> Development dependencies and plugin synchronization are opt-in; they are not run automatically.
 
-```sh
-./configure.sh --dry-run --install-deps --configure
-```
+## 🧩 Managed components
 
-## Managed components
-
-| Component | Repository path | Target |
+| Component | Source in this repo | Installed at |
 |---|---|---|
 | Fish | `fish/` | `~/.config/fish` |
 | Neovim | `nvim/` | `~/.config/nvim` |
@@ -32,79 +70,84 @@ For a preview before making changes:
 | Noctalia wallpapers | `noctalia/wallpapers/` | `~/.local/share/noctalia/wallpapers` |
 | Noctalia palette | `noctalia/palettes/Oxocarbon.json` | `~/.local/state/noctalia/community-palettes/Oxocarbon.json` |
 
-Hyprland's configuration is split into files under `hypr/config/`. Default application commands and per-device monitor choices are kept in `variables.lua` and `monitors.lua`. The browser launcher is `brave-origin` and is bound to `Super + B`. The system-wide default for links opened by other applications is controlled separately by XDG MIME associations; those user-level associations are not currently provisioned by this repository.
+### Desktop details
 
-Kitty's main configuration is managed, but other files in `~/.config/kitty` are left untouched. The repository's `kitty/kitty-themes/` collection is not installed automatically. Noctalia configuration is managed from `noctalia/`. Both the hand-written `config.toml` and GUI-managed `settings.toml` are tracked; the installer links the latter into `~/.local/state/noctalia`. The two bundled wallpapers live in `noctalia/wallpapers/` and are linked into Noctalia’s shared data directory. The Oxocarbon community palette is bundled and linked into Noctalia state. When Noctalia is running, `configure.sh` also applies its configured application theme templates (Kitty, Alacritty, btop, GTK, and Qt); if it is not running, start it and run `noctalia msg templates-apply`. Generated application theme files are intentionally not tracked because Noctalia owns and regenerates them. Ephemeral state such as clipboard history, notification history, usage counters, caches, and downloaded community templates remains local.
+- **Hyprland:** configuration is split across `hypr/config/`; default application commands and device-specific monitor choices live in `variables.lua` and `monitors.lua`. Brave is the configured browser launcher (`brave-origin`, `Super + B`). XDG default-browser associations are managed separately and are not provisioned here.
+- **Noctalia:** both hand-written `config.toml` and GUI-managed `settings.toml` are tracked. Two wallpapers and the Oxocarbon community palette are bundled. When Noctalia is running, setup applies its configured application theme templates for Kitty, Alacritty, btop, GTK and Qt.
+- **Generated theme files:** Noctalia owns and regenerates these files, so they are intentionally not tracked. If Noctalia was not running during setup, start it and run `noctalia msg templates-apply`.
+- **Machine-specific settings:** monitor connector names and lockscreen widget placement may need adjustment when moving to different display hardware.
 
-## Setup commands
+## 🛠️ Setup commands
 
-`configure.sh` is the primary setup interface:
+The root `Makefile` is the primary user-facing interface. Use `make help` to see the available targets.
 
-```sh
-./configure.sh                         # guided Core setup and configuration
-./configure.sh --help                  # show options
-./configure.sh --list                  # list supported components
-./configure.sh --check                 # audit Core and Development dependencies
-./configure.sh --install-deps          # install missing Core dependencies
-./configure.sh --install-dev           # offer Core and Development dependencies
-./configure.sh --configure             # back up conflicts and link all components
-./configure.sh --configure hypr kitty  # link selected components only
-./configure.sh --bootstrap             # sync Fish and Neovim plugins
-./configure.sh --dry-run --install-deps --configure
-```
-
-Supported components: `fish`, `nvim`, `starship`, `kitty`, `hypr`, and `noctalia`. Passing component names limits the selected action to those components. Configuring `noctalia` also links its GUI-managed settings, bundled wallpapers, and Oxocarbon palette while preserving conflicting local paths as timestamped backups.
-
-### Makefile shortcuts
-
-The root `Makefile` is an optional convenience interface. It is **not invoked automatically** by `configure.sh`, the shell, or the desktop session. Run these commands manually from the repository root:
-
-| Command | Action |
+| Command | Purpose |
 |---|---|
-| `make` / `make help` | Show available targets |
-| `make apps` | List packages in the Core and Development manifests |
-| `make plugins-nvim` | List plugins recorded in `nvim/lazy-lock.json` |
-| `make check` | Run the dependency audit |
-| `make install` | Offer installation of missing Core dependencies |
-| `make install-dev` | Offer installation of Core and Development dependencies |
+| `make help` | Show available targets |
+| `make apps` | List Core and Development packages |
+| `make plugins-nvim` | List plugins in the Neovim lockfile |
+| `make check` | Run dependency audit |
+| `make install` | Offer Core package installation |
+| `make install-dev` | Offer Core and Development package installation |
 | `make configure` | Link all managed configurations |
 | `make bootstrap` | Synchronize Fish and Neovim plugins |
 | `make dry-run` | Preview the default setup |
 
-The Makefile delegates setup operations to `configure.sh`; it does not implement a separate installer.
+The Makefile delegates setup work to `configure.sh`; run the Make targets rather than invoking the script directly. Supported configuration components are `fish`, `nvim`, `starship`, `kitty`, `hypr` and `noctalia`. Configuring Noctalia also links its GUI settings, wallpapers and palette. Existing conflicting paths are preserved as timestamped backups.
 
-## Dependencies
+## 📦 Dependencies
 
 Package manifests use the format `component package`:
 
-- `dependencies/arch.core` lists packages required by the base shell, terminal, editor setup, Hyprland session, and configured shortcuts.
-- `dependencies/arch.development` lists development runtimes and tools. These are not installed by the default guided setup.
+- `dependencies/arch.core` — packages required by the base shell, terminal, editor setup, Hyprland session and configured shortcuts.
+- `dependencies/arch.development` — development runtimes and tools; excluded from the default guided setup.
 
-The installer currently targets `pacman`. Installed packages are skipped; missing packages are installed with `pacman -S --needed` after confirmation. HyprFM is handled separately through its upstream GitHub AppImage release because it is not available in the official Arch repositories; downloading it also requires confirmation. Brave is the configured Hyprland browser (`brave-origin`), but its `brave-origin-bin` AUR package is intentionally managed outside this pacman-only installer. Firefox is not a Core dependency. The installer does not silently substitute another package manager or install packages from an AUR helper.
+The installer targets **pacman**. Missing packages are installed with `pacman -S --needed` only after confirmation. HyprFM is handled separately through its upstream GitHub AppImage release and also requires confirmation. Brave's `brave-origin-bin` AUR package is intentionally outside this pacman-only installer.
 
-Neovim plugins and Fish plugins are separate from system packages. They are synchronized only through the explicit bootstrap action. For Fish, tracked configuration files are linked individually so Fisher can manage generated plugin files in `~/.config/fish`. Bootstrap installs Fisher when it is missing, then runs `fisher update` from `fish/fish_plugins`; Node.js versions are managed by `fnm` (default alias `v24.22.0`) with automatic per-project switching via `.nvmrc` and `.node-version`; auto-pairing is provided by the `fish-autopair` system dependency. For Neovim it runs `Lazy! sync`. These operations can access the network and update plugin versions; missing Fish or Neovim executables are reported and skipped.
+### Runtime and plugins
 
-## Backups and safety
+- Node.js versions are managed with **fnm**, using `v24.22.0` as the default alias.
+- Fish automatically switches Node.js versions for projects that provide `.nvmrc` or `.node-version`.
+- Fish plugins are listed in `fish/fish_plugins` and synchronized through the explicit bootstrap action.
+- Neovim plugins are synchronized with `Lazy! sync` through bootstrap.
 
-- Existing files, directories, or conflicting symlinks at managed targets are moved to timestamped `.bak.*` paths before links are created.
-- Existing matching symlinks are left in place.
-- Dry-run previews selected actions without creating directories, moving files, installing packages, or running bootstrap commands.
-- The installer does not delete backups as part of normal setup.
+Bootstrap can access the network and update plugin versions. Missing Fish or Neovim executables are reported and skipped.
 
-Review the planned actions before running setup on a machine with existing configuration.
+## 🔒 Safety & backups
 
-## Machine-specific data
+- Existing files, directories and conflicting symlinks at managed targets are moved to timestamped `.bak.*` paths before links are created.
+- Existing matching symlinks are left untouched.
+- Dry-run previews actions without creating directories, moving files, installing packages or running bootstrap commands.
+- Normal setup does not delete backups.
+- Package installation and HyprFM download require confirmation.
 
-Some values remain machine-specific even when tracked. In Noctalia, monitor connector names and lockscreen widget placement may need adjustment when the display hardware or resolution differs. The wallpaper files and GUI settings are portable; the wallpaper paths use the stable `~/.local/share/noctalia/wallpapers` link. Review hardware-specific settings before reusing the repository on another machine. `fish/fish_variables` is a local runtime file and is excluded from Git. Keep credentials, tokens, private keys, and other secrets out of the repository.
+Review the preview before applying the setup to a machine with existing configuration.
 
-## Repository maintenance
+## 🖥️ Portability & local data
 
-Edit the files in this repository, then run the relevant checks before committing:
+Most configuration is portable, but a few settings depend on the machine:
+
+- Noctalia monitor connector names and lockscreen widget placement may need adjustment for different displays.
+- Wallpaper paths use the stable `~/.local/share/noctalia/wallpapers` location and are portable across usernames.
+- `fish/fish_variables` is a local runtime file and is excluded from Git.
+- Runtime state such as clipboard/notification history, usage counters, caches and downloaded community templates remains local.
+
+Never commit credentials, tokens, private keys or other secrets.
+
+## 🧰 Maintenance
+
+After changing configuration, run the relevant checks from the repository root:
 
 ```sh
-./configure.sh --check
+make check
 git diff --check
 git status --short
 ```
 
-Use `./configure.sh --help` and `make help` for the current command reference.
+Use `make help` for the current command reference.
+
+---
+
+<div align="center">
+<sub>Personal configuration · Arch-based Linux · Managed with Bash and symlinks</sub>
+</div>
