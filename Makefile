@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help apps plugins-nvim check install install-dev configure noctalia-templates bootstrap dry-run
+.PHONY: help apps plugins-nvim check install install-dev configure noctalia-templates noctalia-greeter-configure bootstrap dry-run
 
 help:
 	@printf '%s\n' \
@@ -12,6 +12,7 @@ help:
 	  '  make install-dev       Install Core and Development dependencies' \
 	  '  make configure         Link configs and reload Noctalia/Hyprland' \
 	  '  make noctalia-templates Apply Noctalia application theme templates' \
+	  '  make noctalia-greeter-configure Install Noctalia Greeter appearance (sudo)' \
 	  '  make bootstrap         Sync Fish and Neovim plugins' \
 	  '  make dry-run           Preview the default setup without changing the system'
 
@@ -56,6 +57,13 @@ noctalia-templates:
 		echo 'Noctalia is not running.' >&2; exit 1; \
 	fi
 	@noctalia msg templates-apply
+
+noctalia-greeter-configure:
+	@if ! id greeter >/dev/null 2>&1; then \
+		echo 'Noctalia Greeter user is missing; install noctalia-greeter first.' >&2; exit 1; \
+	fi
+	@sudo install -D -o greeter -g greeter -m 644 noctalia-greeter/greeter.toml /var/lib/noctalia-greeter/greeter.toml
+	@echo 'Installed Noctalia Greeter config. It will take effect at the next login screen; greetd was not restarted.'
 
 bootstrap:
 	@./configure.sh --bootstrap

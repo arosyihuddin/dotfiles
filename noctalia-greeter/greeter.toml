@@ -1,0 +1,26 @@
+# Managed by dotfiles. Mutable wallpaper/palette/output state is populated by Noctalia Sync.
+[appearance]
+scheme = "Synced"
+password_style = "default"
+hide_logo = false
+power_buttons_position = "bottom-right"
+scheme_selector_position = "hidden"
+theme_mode = "dark"
+corner_radius_scale = 1.15
+font_family = "Noto Sans"
+
+[appearance.wallpaper]
+fill_mode = "crop"
+blur = 0.12
+tint = 0.28
+
+[clock]
+enabled = true
+position = "above-panel"
+time_format = "{:%H:%M}"
+date_format = "%A, %d %B %Y"
+time_font_size = 64
+date_font_size = 16
+
+[output]
+use_synced_settings = true
