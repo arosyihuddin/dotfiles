@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help apps plugins-nvim check install install-dev configure bootstrap dry-run
+.PHONY: help apps plugins-nvim check install install-dev configure noctalia-templates bootstrap dry-run
 
 help:
 	@printf '%s\n' \
@@ -11,6 +11,7 @@ help:
 	  '  make install           Install missing Core dependencies' \
 	  '  make install-dev       Install Core and Development dependencies' \
 	  '  make configure         Link configs and reload Noctalia/Hyprland' \
+	  '  make noctalia-templates Apply Noctalia application theme templates' \
 	  '  make bootstrap         Sync Fish and Neovim plugins' \
 	  '  make dry-run           Preview the default setup without changing the system'
 
@@ -46,6 +47,15 @@ configure:
 	else \
 		echo 'Skipping Hyprland reload (not running in an active Hyprland session).'; \
 	fi
+
+noctalia-templates:
+	@if ! command -v noctalia >/dev/null 2>&1; then \
+		echo 'Noctalia CLI is unavailable.' >&2; exit 1; \
+	fi
+	@if ! noctalia msg status >/dev/null 2>&1; then \
+		echo 'Noctalia is not running.' >&2; exit 1; \
+	fi
+	@noctalia msg templates-apply
 
 bootstrap:
 	@./configure.sh --bootstrap
