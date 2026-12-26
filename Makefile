@@ -10,7 +10,7 @@ help:
 	  '  make check             Check which dependencies are installed or missing' \
 	  '  make install           Install missing Core dependencies' \
 	  '  make install-dev       Install Core and Development dependencies' \
-	  '  make configure         Link all dotfile configurations' \
+	  '  make configure         Link configs and reload Noctalia/Hyprland' \
 	  '  make bootstrap         Sync Fish and Neovim plugins' \
 	  '  make dry-run           Preview the default setup without changing the system'
 
@@ -36,6 +36,16 @@ install-dev:
 
 configure:
 	@./configure.sh --configure
+	@if command -v noctalia >/dev/null 2>&1 && pgrep -x noctalia >/dev/null 2>&1; then \
+		noctalia config validate "$${XDG_CONFIG_HOME:-$$HOME/.config}/noctalia/config.toml" && noctalia msg config-reload; \
+	else \
+		echo 'Skipping Noctalia validation/reload (Noctalia is not running).'; \
+	fi
+	@if command -v hyprctl >/dev/null 2>&1 && [ -n "$${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then \
+		hyprctl reload; \
+	else \
+		echo 'Skipping Hyprland reload (not running in an active Hyprland session).'; \
+	fi
 
 bootstrap:
 	@./configure.sh --bootstrap
