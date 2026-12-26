@@ -1,6 +1,7 @@
 # component package
 # Core shell and terminal
 fish fish
+fish fish-autopair
 fish starship
 fish lsd
 fish zoxide

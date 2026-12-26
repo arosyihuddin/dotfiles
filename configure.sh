@@ -248,8 +248,69 @@ backup_existing() {
   fi
 }
 
+link_fish_component() {
+  src=$(component_source fish)
+  target=$(component_target fish)
+  resolved_src=$(readlink -f "$src")
+
+  if [ -L "$target" ] && [ "$(readlink -f "$target" 2>/dev/null || true)" = "$resolved_src" ]; then
+    echo "→ fish: replacing directory symlink with managed per-file links"
+    backup_existing "$target"
+  elif [ -e "$target" ] && [ ! -d "$target" ]; then
+    echo "Fish target is not a directory: $target" >&2
+    return 1
+  fi
+
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "  mkdir: $target and managed config subdirectories"
+    find "$src" -type f ! -name README.md ! -name fish_variables -print | while IFS= read -r source_file; do
+      relative=${source_file#"$src"/}
+      printf '  link: %s -> %s/%s\n' "$source_file" "$target" "$relative"
+    done
+    return 0
+  fi
+
+  mkdir -p "$target"
+
+  # fish_variables contains machine-local universal variables. Seed a new
+  # config once, but let Fish manage the live copy instead of symlinking it.
+  if [ -f "$src/fish_variables" ] && [ ! -e "$target/fish_variables" ]; then
+    cp -p "$src/fish_variables" "$target/fish_variables"
+    echo "  copied local universal-variable defaults"
+  fi
+
+  find "$src" -type f ! -name README.md ! -name fish_variables -print | while IFS= read -r source_file; do
+    relative=${source_file#"$src"/}
+    destination="$target/$relative"
+    mkdir -p "$(dirname "$destination")"
+
+    if [ -L "$destination" ] && [ "$(readlink -f "$destination" 2>/dev/null || true)" = "$(readlink -f "$source_file")" ]; then
+      continue
+    fi
+
+    if [ -e "$destination" ] || [ -L "$destination" ]; then
+      stamp=$(date +%Y%m%d-%H%M%S)
+      backup="$destination.bak.$stamp"
+      n=1
+      while [ -e "$backup" ] || [ -L "$backup" ]; do
+        backup="$destination.bak.$stamp.$n"
+        n=$((n + 1))
+      done
+      mv -- "$destination" "$backup"
+      echo "  backup: $backup"
+    fi
+
+    ln -s -- "$source_file" "$destination"
+    echo "  linked: $relative"
+  done
+}
+
 link_component() {
   name=$1
+  if [ "$name" = fish ]; then
+    link_fish_component
+    return $?
+  fi
   src=$(component_source "$name")
   target=$(component_target "$name")
   resolved_src=$(readlink -f "$src")
@@ -290,14 +351,30 @@ configure_components() {
 
 bootstrap_components() {
   contains_component fish && {
-    if command -v fish >/dev/null 2>&1 && fish -c 'functions -q fisher' >/dev/null 2>&1; then
-      if [ "$DRY_RUN" -eq 1 ]; then
-        echo '  dry-run: fish -c "fisher update"'
-      else
-        fish -c 'fisher update'
-      fi
+    if ! command -v fish >/dev/null 2>&1; then
+      echo '  Fish: fish is not installed; plugin sync skipped.'
+    elif [ ! -f "$DOTFILES_DIR/fish/fish_plugins" ]; then
+      echo "  Fish: plugin manifest is missing: $DOTFILES_DIR/fish/fish_plugins" >&2
+      return 1
+    elif [ "$DRY_RUN" -eq 1 ]; then
+      echo '  dry-run: bootstrap Fisher if needed, then run fisher update from fish_plugins'
     else
-      echo '  Fish: fisher is not installed; plugin sync skipped.'
+      if ! command -v curl >/dev/null 2>&1; then
+        echo '  Fish: curl is required to bootstrap Fisher.' >&2
+        return 1
+      fi
+      fish -c '
+        if not functions -q fisher
+          command curl -q --silent --show-error --fail --location \
+            --retry 3 --connect-timeout 10 --max-time 60 \
+            https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+          or begin
+            echo "Fish: failed to download or load Fisher." >&2
+            exit 1
+          end
+        end
+        fisher update
+      '
     fi
   }
   contains_component nvim && {
@@ -311,6 +388,7 @@ bootstrap_components() {
       echo '  Neovim: nvim is not installed; plugin sync skipped.'
     fi
   }
+  return 0
 }
 
 main() {

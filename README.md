@@ -79,7 +79,7 @@ Package manifests use the format `component package`:
 
 The installer currently targets `pacman`. Installed packages are skipped; missing packages are installed with `pacman -S --needed` after confirmation. HyprFM is handled separately through its upstream GitHub AppImage release because it is not available in the official Arch repositories; downloading it also requires confirmation. Brave is the configured Hyprland browser (`brave-origin`), but its `brave-origin-bin` AUR package is intentionally managed outside this pacman-only installer. Firefox is not a Core dependency. The installer does not silently substitute another package manager or install packages from an AUR helper.
 
-Neovim plugins and Fish plugins are separate from system packages. They are synchronized only through the explicit bootstrap action. Bootstrap runs `fisher update` when Fisher is available and `Lazy! sync` when Neovim is available. These operations can access the network and update plugin versions. Missing bootstrap tools are reported and skipped.
+Neovim plugins and Fish plugins are separate from system packages. They are synchronized only through the explicit bootstrap action. For Fish, tracked configuration files are linked individually so Fisher can manage generated plugin files in `~/.config/fish`. Bootstrap installs Fisher when it is missing, then runs `fisher update` from `fish/fish_plugins` (including `nvm.fish`); auto-pairing is provided by the `fish-autopair` system dependency. For Neovim it runs `Lazy! sync`. These operations can access the network and update plugin versions; missing Fish or Neovim executables are reported and skipped.
 
 ## Backups and safety
 
