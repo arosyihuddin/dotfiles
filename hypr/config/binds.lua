@@ -55,13 +55,9 @@ hl.bind("ALT + CONTROL + SHIFT + L",      hl.dsp.exec_cmd(workspaceManager .. " 
 hl.bind("ALT + CONTROL + SHIFT + H",      hl.dsp.exec_cmd(workspaceManager .. " move-prev"))
 hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_up",   hl.dsp.exec_cmd(workspaceManager .. " move-prev"))
 hl.bind(mainMod .. " + CONTROL + SHIFT + mouse_down", hl.dsp.exec_cmd(workspaceManager .. " move-next"))
-for i = 1, NUM_WPM do
-    local key = i % 10
-    hl.bind(mainMod .. " + SHIFT + CONTROL + " .. digitCode(key), hl.dsp.window.move({ workspace = "m~" .. i }))
-end
-for i = 1, NUM_WPM do
-    local key = i % 10
-    hl.bind(mainMod .. " + SHIFT + ALT + " .. digitCode(key), hl.dsp.window.move({ workspace = "m~" .. i, follow = false }))
+-- Move the active window to a local workspace on the focused monitor.
+for i = 1, 9 do
+    hl.bind(mainMod .. " + CONTROL + " .. digitCode(i), hl.dsp.exec_cmd(workspaceManager .. " move " .. i))
 end
 
 -- Move & Resize with mouse
@@ -152,16 +148,10 @@ hl.bind(mainMod .. " + " .. digitCode(1), hl.dsp.focus({ monitor = MONITOR1 }))
 hl.bind(mainMod .. " + " .. digitCode(2), hl.dsp.focus({ monitor = MONITOR2 }))
 hl.bind(mainMod .. " + " .. digitCode(3), hl.dsp.focus({ monitor = MONITOR3 }))
 
--- Focus on workspace number
--- Absolute
-for i = 1, NUM_WPM do
-    local key = i % 10
-    hl.bind(mainMod .. " + ALT + " .. digitCode(key), hl.dsp.focus({ workspace = i }))
-end
--- Relative
-for i = 1, NUM_WPM do
-    local key = i % 10
-    hl.bind(mainMod .. " + CONTROL + " .. digitCode(key), hl.dsp.focus({ workspace = "m~" .. i }))
+-- Focus workspace by its local index on the focused monitor.
+-- Workspace indices are dynamic; direct shortcuts cover 1-9.
+for i = 1, 9 do
+    hl.bind(mainMod .. " + ALT + " .. digitCode(i), hl.dsp.exec_cmd(workspaceManager .. " focus " .. i))
 end
 
 -- Navigate existing workspaces and keep numeric IDs compact per monitor
