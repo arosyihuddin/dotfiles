@@ -72,6 +72,24 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@eDP-1" ]
         show_unlock_hint = true
         show_weather = false
 
+[plugins]
+enabled = [ "pstar7/monitor-workspaces" ]
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/official-plugins"
+    name = "official"
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/community-plugins"
+    name = "community"
+
+    [[plugins.source]]
+    kind = "path"
+    location = "/home/pstar7/dotfiles/noctalia/plugins"
+    name = "dotfiles-local"
+
 [theme]
 community_palette = "Oxocarbon"
 mode = "dark"

@@ -1,0 +1,11 @@
+id = "pstar7/monitor-workspaces"
+name = "Monitor Workspaces"
+version = "1.0.0"
+plugin_api = 54
+author = "pstar7"
+license = "MIT"
+description = "Shows monitor-local workspace numbers for Hyprland workspaces."
+
+[[widget]]
+id = "workspaces"
+entry = "widget.luau"
