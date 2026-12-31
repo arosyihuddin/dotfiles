@@ -96,6 +96,7 @@ local function render()
   for _, workspace in ipairs(workspaces) do
     if workspace.monitor == output
       and workspace.type == 'normal'
+      and workspace.id ~= nil -- named workspaces (e.g. gaming) have no numeric id
       and workspace.id >= base
       and workspace.id < base + RANGE then
       table.insert(entries, workspace)
